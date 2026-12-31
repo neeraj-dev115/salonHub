@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="Atelier Lumière Hair Studio">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EEDFD0"/>
+      <stop offset="100%" stop-color="#D4B89D"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#g)"/>
+  <circle cx="520" cy="95" r="115" fill="#9A6B4C" opacity="0.18"/>
+  <path d="M120 400 V190 C120 96 205 42 320 42 C435 42 520 96 520 190 V400 Z" fill="#FAF7F2" opacity="0.72"/>
+  <ellipse cx="320" cy="185" rx="74" ry="96" fill="#EBDCCE" stroke="#9A6B4C" stroke-width="4"/>
+  <path d="M276 140 L345 104 L362 128 L268 178 Z" fill="#FFFFFF" opacity="0.5"/>
+  <!-- Stylized scissors silhouette -->
+  <circle cx="290" cy="242" r="12" fill="none" stroke="#231F1D" stroke-width="3"/>
+  <circle cx="350" cy="242" r="12" fill="none" stroke="#231F1D" stroke-width="3"/>
+  <line x1="298" y1="232" x2="348" y2="145" stroke="#231F1D" stroke-width="3" stroke-linecap="round"/>
+  <line x1="342" y1="232" x2="292" y2="145" stroke="#231F1D" stroke-width="3" stroke-linecap="round"/>
+  <text x="320" y="335" text-anchor="middle" font-family="Georgia, serif" font-size="22" letter-spacing="4" fill="#231F1D">ATELIER LUMIÈRE</text>
+  <text x="320" y="362" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" letter-spacing="3" fill="#7B5237">HAIR &amp; STYLING</text>
+</svg>

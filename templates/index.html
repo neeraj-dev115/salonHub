@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% block title %}SalonHub — Modern Salon &amp; Spa Booking{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <span class="eyebrow"><span class="pulse-dot"></span> Live booking across {{ city_options|length }} Bihar &amp; Nalanda locations</span>
+      <h1>Book your next <span class="gradient-text">glow-up</span> in seconds.</h1>
+      <p class="hero-lead">
+        Discover modern hair ateliers, grooming lounges, nail bars, and holistic spas. Compare transparent pricing and lock in real-time slots instantly.
+      </p>
+
+      <form class="search-bar" method="get" action="{{ url_for('salons') }}">
+        <div class="search-field">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" name="q" placeholder="Haircut, facial, nails, studio…" aria-label="Search salons or services">
+        </div>
+        <div class="search-field search-divider">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <select name="city" aria-label="Location">
+            <option value="">All locations ({{ city_options|length }})</option>
+            {% for city in city_options %}
+              <option value="{{ city }}">{{ city }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button type="submit" class="btn btn-accent">Search</button>
+      </form>
+
+      <div class="hero-trust">
+        <div class="hero-stat">
+          <strong>{{ approved_count }}+</strong>
+          <span>Curated Studios</span>
+        </div>
+        <div class="hero-stat">
+          <strong>4.8★</strong>
+          <span>Avg. Guest Rating</span>
+        </div>
+        <div class="hero-stat">
+          <strong>Zero</strong>
+          <span>Double Bookings</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="hero-frame">
+        <img id="hero-main-img" src="{{ url_for('static', filename='images/hero-salon.jpg') }}" onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/hero-salon.svg') }}';" alt="Modern luxury salon interior">
+      </div>
+
+      <div class="hero-float-card hero-float-top">
+        <span class="float-icon float-icon-green">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        </span>
+        <div>
+          <strong>Slot Confirmed</strong>
+          <span>Atelier Lumière · 11:00 AM</span>
+        </div>
+      </div>
+
+      <div class="hero-float-card hero-float-bottom">
+        <span class="float-icon">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </span>
+        <div>
+          <strong>Top-Rated Pros</strong>
+          <span>Verified reviews &amp; real pricing</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-tight" style="padding-top:2.2rem; padding-bottom:0.5rem;">
+  <div class="container">
+    <div class="chip-row" aria-label="Browse by category">
+      <a class="chip active" href="{{ url_for('salons') }}">All Categories</a>
+      {% for cat in salon_categories %}
+        <a class="chip" href="{{ url_for('salons', category=cat) }}">{{ cat }}</a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Trending Near You</span>
+        <h2>Featured studios</h2>
+      </div>
+      <a class="btn btn-outline btn-sm" href="{{ url_for('salons') }}">
+        Explore all salons
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </a>
+    </div>
+
+    <div class="salon-grid">
+      {% for salon in featured_salons %}
+        <article class="salon-card">
+          <a class="salon-card-media" href="{{ url_for('salon_details', salon_id=salon.id) }}">
+            <img src="{{ url_for('static', filename='images/' + (salon.image_url or 'salon-lumiere.svg')) }}" alt="{{ salon.name }}">
+            <span class="rating-pill"><span class="rating-star">★</span> {{ '%.1f'|format(salon.rating) }}</span>
+            <span class="category-pill">{{ salon.category }}</span>
+          </a>
+          <div class="salon-card-body">
+            <h3><a href="{{ url_for('salon_details', salon_id=salon.id) }}">{{ salon.name }}</a></h3>
+            <p class="salon-meta">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              {{ salon.address }}, {{ salon.city }}
+            </p>
+            <p class="text-sm mb-2">{{ salon.tagline }}</p>
+            <div class="salon-card-foot">
+              <div class="price-hint">
+                Starting from
+                <strong>{{ (salon.starting_price or 0)|currency }}</strong>
+              </div>
+              <a class="btn btn-primary btn-sm" href="{{ url_for('booking', salon_id=salon.id) }}">Book Now</a>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section surface-band">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Seamless Experience</span>
+        <h2>Designed for modern self-care</h2>
+      </div>
+    </div>
+
+    <div class="bento-grid">
+      <div class="bento-card">
+        <span class="bento-icon">
+          <svg class="icon icon-lg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </span>
+        <h3>Smart discovery</h3>
+        <p class="text-sm mb-0">Filter salons by city, treatment, or budget. Inspect transparent durations and menus before booking.</p>
+      </div>
+      <div class="bento-card">
+        <span class="bento-icon">
+          <svg class="icon icon-lg" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        </span>
+        <h3>Live slot availability</h3>
+        <p class="text-sm mb-0">Real-time calendar syncing prevents overlapping reservations so your chosen slot stays locked in.</p>
+      </div>
+      <div class="bento-card">
+        <span class="bento-icon">
+          <svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </span>
+        <h3>Verified partner studios</h3>
+        <p class="text-sm mb-0">Every salon is reviewed by our admin team before going live, keeping quality consistently high.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="cta-banner">
+      <div>
+        <span class="eyebrow eyebrow-dark">For Salon Owners</span>
+        <h2>Grow your salon without the busywork.</h2>
+        <p>Manage service menus, approve bookings, track projected revenue, and reach new clients from one sleek workspace.</p>
+      </div>
+      <div class="actions-inline">
+        <a class="btn btn-accent btn-lg" href="{{ url_for('register') }}">List Your Salon</a>
+        <a class="btn btn-outline btn-lg" style="background:rgba(255,255,255,0.08); color:#FFFFFF; border-color:rgba(255,255,255,0.2);" href="{{ url_for('login') }}">Owner Login</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

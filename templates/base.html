@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}SalonHub — Modern Salon &amp; Spa Booking{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="{{ url_for('index') }}">
+        <span class="brand-mark">S</span>
+        <span>SalonHub</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Main navigation">
+        <a class="nav-link {% if request.endpoint == 'index' %}active{% endif %}" href="{{ url_for('index') }}">Home</a>
+        <a class="nav-link {% if request.endpoint in ('salons', 'salon_details', 'booking') %}active{% endif %}" href="{{ url_for('salons') }}">Explore</a>
+        {% if current_user %}
+          <a class="nav-link {% if request.endpoint == 'customer_dashboard' %}active{% endif %}" href="{{ url_for('customer_dashboard') }}">My Bookings</a>
+          {% if current_user.role in ('owner', 'admin') %}
+            <a class="nav-link {% if request.endpoint == 'owner_dashboard' %}active{% endif %}" href="{{ url_for('owner_dashboard') }}">Owner Studio</a>
+          {% endif %}
+          {% if current_user.role == 'admin' %}
+            <a class="nav-link {% if request.endpoint == 'admin_dashboard' %}active{% endif %}" href="{{ url_for('admin_dashboard') }}">Admin</a>
+          {% endif %}
+        {% endif %}
+      </nav>
+
+      <div class="nav-actions">
+        {% if current_user %}
+          <span class="user-pill">
+            <span class="user-avatar">{{ current_user.name[0]|upper }}</span>
+            <span>{{ current_user.name.split()[0] }}</span>
+            <span class="text-xs text-muted">{{ current_user.role|title }}</span>
+          </span>
+          <form method="post" action="{{ url_for('logout') }}">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="btn btn-outline btn-sm">Sign Out</button>
+          </form>
+        {% else %}
+          <a class="btn btn-outline btn-sm" href="{{ url_for('login') }}">Sign In</a>
+          <a class="btn btn-accent btn-sm" href="{{ url_for('register') }}">Get Started</a>
+        {% endif %}
+      </div>
+
+      <button class="nav-toggle" type="button" aria-label="Toggle navigation" data-nav-toggle>
+        <svg class="icon" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="container flash-stack" role="status">
+          {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">
+              <span>{{ message }}</span>
+              <button type="button" class="flash-close" aria-label="Dismiss">&times;</button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% if error_banner %}
+      <div class="container flash-stack">
+        <div class="flash flash-error">
+          <span>{{ error_banner }}</span>
+          <button type="button" class="flash-close" aria-label="Dismiss">&times;</button>
+        </div>
+      </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="{{ url_for('index') }}">
+            <span class="brand-mark">S</span>
+            <span>SalonHub</span>
+          </a>
+          <p class="text-sm" style="color:#9CA3B4; max-width:34ch;">
+            Discover top-rated salons, grooming lounges, and holistic spas with instant real-time slot booking.
+          </p>
+        </div>
+        <div>
+          <h4>Explore</h4>
+          <ul>
+            <li><a href="{{ url_for('salons') }}">All Salons</a></li>
+            <li><a href="{{ url_for('salons', category='Hair & Styling') }}">Hair &amp; Styling</a></li>
+            <li><a href="{{ url_for('salons', category='Spa & Facial') }}">Spa &amp; Facial</a></li>
+            <li><a href="{{ url_for('salons', category='Nails') }}">Nail Lounges</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Partners</h4>
+          <ul>
+            <li><a href="{{ url_for('register') }}">List Your Salon</a></li>
+            <li><a href="{{ url_for('login') }}">Owner Studio</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Account</h4>
+          <ul>
+            {% if current_user %}
+              <li><a href="{{ url_for('customer_dashboard') }}">My Bookings</a></li>
+            {% else %}
+              <li><a href="{{ url_for('login') }}">Sign In</a></li>
+              <li><a href="{{ url_for('register') }}">Create Account</a></li>
+            {% endif %}
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 SalonHub. Modern beauty &amp; wellness booking.</span>
+        <span>Built with Flask &amp; SQLite</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

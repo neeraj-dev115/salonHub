@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Create Account — SalonHub{% endblock %}
+
+{% block content %}
+<section class="auth-wrap">
+  <div class="container" style="display:grid; place-items:center;">
+    <div class="auth-card">
+      <span class="eyebrow">Get Started</span>
+      <h1>Create your account</h1>
+      <p class="text-sm mb-2">Join as a guest to book treatments or as a partner to list your salon.</p>
+
+      <form class="form-grid mt-2" method="post" action="{{ url_for('register') }}">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+
+        <div class="field">
+          <label>Account Type</label>
+          <div class="role-toggle">
+            <label class="role-option">
+              <input type="radio" name="role" value="customer" {% if form_data.get('role', 'customer') == 'customer' %}checked{% endif %}>
+              <span>Customer</span>
+            </label>
+            <label class="role-option">
+              <input type="radio" name="role" value="owner" {% if form_data.get('role') == 'owner' %}checked{% endif %}>
+              <span>Salon Owner</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="name">Full Name</label>
+          <input class="input" id="name" name="name" type="text" value="{{ form_data.get('name', '') }}" placeholder="Aarav Mehta" required>
+        </div>
+
+        <div class="form-row-2">
+          <div class="field">
+            <label for="email">Email Address</label>
+            <input class="input" id="email" name="email" type="email" value="{{ form_data.get('email', '') }}" placeholder="you@example.com" required>
+          </div>
+          <div class="field">
+            <label for="phone">Phone (Optional)</label>
+            <input class="input" id="phone" name="phone" type="tel" value="{{ form_data.get('phone', '') }}" placeholder="+91 98200 00000">
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="field">
+            <label for="password">Password</label>
+            <input class="input" id="password" name="password" type="password" minlength="6" placeholder="Min. 6 characters" required>
+          </div>
+          <div class="field">
+            <label for="confirm_password">Confirm Password</label>
+            <input class="input" id="confirm_password" name="confirm_password" type="password" minlength="6" placeholder="Repeat password" required>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-accent btn-block mt-1">Create Account</button>
+      </form>
+
+      <p class="text-sm text-muted mt-3 mb-0" style="text-align:center;">
+        Already have an account? <a href="{{ url_for('login') }}" style="color:var(--accent); font-weight:600;">Sign in</a>
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}

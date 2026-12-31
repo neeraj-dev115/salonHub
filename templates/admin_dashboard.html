@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+{% block title %}Admin Console — SalonHub{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <span class="eyebrow">Platform Administration</span>
+    <h1>Admin Console</h1>
+    <p class="mb-0">Review pending salon applications, oversee accounts, and monitor bookings across SalonHub.</p>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="container">
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Pending Approvals</div>
+        <div class="kpi-value">{{ salon_counts.pending }}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Approved Salons</div>
+        <div class="kpi-value">{{ salon_counts.approved }}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Registered Users</div>
+        <div class="kpi-value">{{ user_counts.total }}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Platform Revenue</div>
+        <div class="kpi-value">{{ booking_stats.revenue|currency }}</div>
+      </div>
+    </div>
+
+    <div class="tabs" data-tab-group="admin">
+      <button type="button" class="tab-btn active" data-tab="approvals">Pending Review ({{ pending_salons|length }})</button>
+      <button type="button" class="tab-btn" data-tab="salons">All Salons ({{ all_salons|length }})</button>
+      <button type="button" class="tab-btn" data-tab="bookings">All Bookings ({{ all_bookings|length }})</button>
+      <button type="button" class="tab-btn" data-tab="users">Users ({{ all_users|length }})</button>
+    </div>
+
+    <div class="tab-panel active" data-tab-panel-group="admin" data-tab-panel="approvals">
+      {% if pending_salons %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Salon</th>
+                <th>Owner</th>
+                <th>Category &amp; City</th>
+                <th>Services</th>
+                <th>Decision</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for s in pending_salons %}
+                <tr>
+                  <td>
+                    <strong><a href="{{ url_for('salon_details', salon_id=s.id) }}">{{ s.name }}</a></strong>
+                    <div class="text-xs text-muted">{{ s.address }}</div>
+                  </td>
+                  <td>
+                    {{ s.owner_name }}
+                    <div class="text-xs text-muted">{{ s.owner_email }}</div>
+                  </td>
+                  <td>{{ s.category }} · {{ s.city }}</td>
+                  <td>{{ s.service_count }}</td>
+                  <td>
+                    <div class="actions-inline">
+                      <form method="post" action="{{ url_for('admin_update_salon_status', salon_id=s.id) }}">
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+                        <input type="hidden" name="status" value="approved">
+                        <button type="submit" class="btn btn-success btn-sm">Approve</button>
+                      </form>
+                      <form method="post" action="{{ url_for('admin_update_salon_status', salon_id=s.id) }}">
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+                        <input type="hidden" name="status" value="rejected">
+                        <button type="submit" class="btn btn-danger btn-sm">Reject</button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <h3>All caught up</h3>
+          <p class="text-sm mb-0">There are no salons awaiting approval right now.</p>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="tab-panel" data-tab-panel-group="admin" data-tab-panel="salons">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Salon</th>
+              <th>Owner</th>
+              <th>City</th>
+              <th>Services / Bookings</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in all_salons %}
+              <tr>
+                <td>
+                  <strong><a href="{{ url_for('salon_details', salon_id=s.id) }}">{{ s.name }}</a></strong>
+                  <div class="text-xs text-muted">{{ s.category }}</div>
+                </td>
+                <td>{{ s.owner_name }}</td>
+                <td>{{ s.city }}</td>
+                <td>{{ s.service_count }} / {{ s.booking_count }}</td>
+                <td><span class="badge badge-{{ s.status }}">{{ s.status }}</span></td>
+                <td>
+                  <div class="actions-inline">
+                    {% if s.status != 'approved' %}
+                      <form method="post" action="{{ url_for('admin_update_salon_status', salon_id=s.id) }}">
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+                        <input type="hidden" name="status" value="approved">
+                        <button type="submit" class="btn btn-success btn-sm">Approve</button>
+                      </form>
+                    {% endif %}
+                    {% if s.status != 'rejected' %}
+                      <form method="post" action="{{ url_for('admin_update_salon_status', salon_id=s.id) }}">
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+                        <input type="hidden" name="status" value="rejected">
+                        <button type="submit" class="btn btn-outline btn-sm">Reject</button>
+                      </form>
+                    {% endif %}
+                    <form method="post" action="{{ url_for('admin_delete_salon', salon_id=s.id) }}" data-confirm="Permanently delete {{ s.name }}?">
+                      <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+                      <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="tab-panel" data-tab-panel-group="admin" data-tab-panel="bookings">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Customer</th>
+              <th>Salon &amp; Service</th>
+              <th>Date &amp; Time</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th>Update</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for b in all_bookings %}
+              <tr>
+                <td class="text-muted">#{{ b.id }}</td>
+                <td>
+                  <strong>{{ b.customer_name }}</strong>
+                  <div class="text-xs text-muted">{{ b.customer_email }}</div>
+                </td>
+                <td>
+                  <strong>{{ b.salon_name }}</strong>
+                  <div class="text-xs text-muted">{{ b.service_name }}</div>
+                </td>
+                <td>{{ b.booking_date|format_date }} · {{ b.booking_time|format_time }}</td>
+                <td><strong>{{ b.total_price|currency }}</strong></td>
+                <td><span class="badge badge-{{ b.status }}">{{ b.status }}</span></td>
+                <td>
+                  <form class="actions-inline" method="post" action="{{ url_for('admin_update_booking_status', booking_id=b.id) }}">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+                    <select class="select" name="status" style="width:auto; padding:0.35rem 0.6rem; font-size:0.8rem;">
+                      {% for st in ('pending', 'confirmed', 'completed', 'cancelled') %}
+                        <option value="{{ st }}" {% if st == b.status %}selected{% endif %}>{{ st|title }}</option>
+                      {% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-outline btn-sm">Save</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="tab-panel" data-tab-panel-group="admin" data-tab-panel="users">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Role</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for u in all_users %}
+              <tr>
+                <td><strong>{{ u.name }}</strong></td>
+                <td>{{ u.email }}</td>
+                <td>{{ u.phone or '—' }}</td>
+                <td><span class="badge badge-role">{{ u.role }}</span></td>
+                <td>
+                  {% if u.role != 'admin' %}
+                    <form method="post" action="{{ url_for('admin_delete_user', user_id=u.id) }}" data-confirm="Delete user {{ u.name }}?">
+                      <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+                      <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+                    </form>
+                  {% else %}
+                    <span class="text-xs text-muted">Protected</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

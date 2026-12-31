@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Book Appointment at {{ salon.name }} — SalonHub{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <a class="text-sm text-muted" href="{{ url_for('salon_details', salon_id=salon.id) }}">← Back to {{ salon.name }}</a>
+    <h1 class="mt-1">Reserve your appointment</h1>
+    <p class="mb-0">{{ salon.address }}, {{ salon.city }} · Open {{ salon.opening_time|format_time }} – {{ salon.closing_time|format_time }}</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <form id="booking-form" class="booking-layout" method="post" action="{{ url_for('booking', salon_id=salon.id) }}" data-salon-id="{{ salon.id }}">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" id="booking_time" name="booking_time" value="{{ selected_time }}">
+
+      <div class="card form-grid">
+        <div>
+          <span class="eyebrow">Step 1</span>
+          <h3 style="font-size:1.35rem;">Select a service</h3>
+          <div class="field mt-1">
+            <label for="service_id">Treatment</label>
+            <select class="select" id="service_id" name="service_id" required>
+              {% for svc in services %}
+                <option value="{{ svc.id }}"
+                        data-name="{{ svc.name }}"
+                        data-duration="{{ svc.duration_minutes }}"
+                        data-price="{{ svc.price }}"
+                        {% if svc.id == selected_service_id %}selected{% endif %}>
+                  {{ svc.name }} · {{ svc.duration_minutes }} min — {{ svc.price|currency }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="mt-1">
+          <span class="eyebrow">Step 2</span>
+          <h3 style="font-size:1.35rem;">Choose date &amp; time</h3>
+          <div class="field mt-1">
+            <label for="booking_date">Preferred Date</label>
+            <input class="input" id="booking_date" name="booking_date" type="date" min="{{ today_iso }}" value="{{ selected_date }}" required>
+          </div>
+
+          <div class="field mt-2">
+            <label>Available Time Slots</label>
+            <div id="slot-grid" class="slot-grid">
+              {% for slot in slots %}
+                <button type="button"
+                        class="slot-btn {% if slot.value == selected_time and not slot.booked %}selected{% endif %}"
+                        data-slot="{{ slot.value }}"
+                        {% if slot.booked %}disabled title="Already booked"{% endif %}>
+                  {{ slot.label }}
+                </button>
+              {% endfor %}
+            </div>
+            <p class="text-xs text-muted mt-1 mb-0">Crossed-out times are already reserved for this studio.</p>
+          </div>
+        </div>
+
+        <div class="mt-1">
+          <span class="eyebrow">Step 3</span>
+          <h3 style="font-size:1.35rem;">Notes for your stylist</h3>
+          <div class="field mt-1">
+            <label for="notes">Preferences or requests (optional)</label>
+            <textarea class="textarea" id="notes" name="notes" placeholder="e.g., hair texture, sensitive skin, preferred finish…">{{ notes }}</textarea>
+          </div>
+        </div>
+      </div>
+
+      <aside class="card sticky-card">
+        <span class="eyebrow">Booking Summary</span>
+        <h3 style="font-size:1.4rem;">{{ salon.name }}</h3>
+        <p class="text-xs text-muted mb-2">{{ salon.city }} · {{ salon.category }}</p>
+
+        <div class="summary-line">
+          <span class="text-muted">Service</span>
+          <strong id="summary-service" style="text-align:right;">—</strong>
+        </div>
+        <div class="summary-line">
+          <span class="text-muted">Duration</span>
+          <span id="summary-duration">—</span>
+        </div>
+        <div class="summary-line">
+          <span class="text-muted">Date</span>
+          <span id="summary-date">{{ selected_date|format_date }}</span>
+        </div>
+        <div class="summary-line">
+          <span class="text-muted">Time</span>
+          <strong id="summary-time">{{ selected_time|format_time if selected_time else 'Select a time' }}</strong>
+        </div>
+
+        <div class="summary-total">
+          <span>Estimated Total</span>
+          <span id="summary-total">—</span>
+        </div>
+
+        <button id="booking-submit" type="submit" class="btn btn-accent btn-block mt-3" {% if not selected_time %}disabled{% endif %}>
+          Confirm Booking Request
+        </button>
+        <p class="text-xs text-muted mt-2 mb-0" style="text-align:center;">Pay at the salon after your appointment.</p>
+      </aside>
+    </form>
+  </div>
+</section>
+{% endblock %}

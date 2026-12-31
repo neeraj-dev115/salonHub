@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}My Bookings — SalonHub{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container" style="display:flex; justify-content:space-between; align-items:flex-end; gap:1rem; flex-wrap:wrap;">
+    <div>
+      <span class="eyebrow">Customer Dashboard</span>
+      <h1>Hello, {{ current_user.name }}</h1>
+      <p class="mb-0">Track upcoming visits, manage reservations, and rebook your favourite studios.</p>
+    </div>
+    <a class="btn btn-accent" href="{{ url_for('salons') }}">+ Book Appointment</a>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="container">
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Upcoming Visits</div>
+        <div class="kpi-value">{{ upcoming|length }}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total Bookings</div>
+        <div class="kpi-value">{{ total_bookings }}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Past Appointments</div>
+        <div class="kpi-value">{{ past|length }}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Confirmed &amp; Completed</div>
+        <div class="kpi-value">{{ total_spent|currency }}</div>
+      </div>
+    </div>
+
+    <div class="tabs" data-tab-group="customer">
+      <button type="button" class="tab-btn active" data-tab="upcoming">Upcoming ({{ upcoming|length }})</button>
+      <button type="button" class="tab-btn" data-tab="past">History ({{ past|length }})</button>
+    </div>
+
+    <div class="tab-panel active" data-tab-panel-group="customer" data-tab-panel="upcoming">
+      {% if upcoming %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Salon</th>
+                <th>Service</th>
+                <th>Date &amp; Time</th>
+                <th>Price</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for b in upcoming %}
+                <tr>
+                  <td>
+                    <strong><a href="{{ url_for('salon_details', salon_id=b.salon_id) }}">{{ b.salon_name }}</a></strong>
+                    <div class="text-xs text-muted">{{ b.salon_address }}, {{ b.salon_city }}</div>
+                  </td>
+                  <td>
+                    {{ b.service_name }}
+                    <div class="text-xs text-muted">{{ b.duration_minutes }} min</div>
+                  </td>
+                  <td>
+                    <strong>{{ b.booking_date|format_date }}</strong>
+                    <div class="text-xs text-muted">{{ b.booking_time|format_time }}</div>
+                  </td>
+                  <td><strong>{{ b.total_price|currency }}</strong></td>
+                  <td><span class="badge badge-{{ b.status }}">{{ b.status }}</span></td>
+                  <td>
+                    <form method="post" action="{{ url_for('cancel_booking', booking_id=b.id) }}" data-confirm="Cancel this appointment at {{ b.salon_name }}?">
+                      <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+                      <button type="submit" class="btn btn-danger btn-sm">Cancel</button>
+                    </form>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <h3>No upcoming appointments</h3>
+          <p class="text-sm">Ready for a refresh? Explore curated salons near you.</p>
+          <a class="btn btn-primary btn-sm" href="{{ url_for('salons') }}">Browse Salons</a>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="tab-panel" data-tab-panel-group="customer" data-tab-panel="past">
+      {% if past %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Salon</th>
+                <th>Service</th>
+                <th>Date &amp; Time</th>
+                <th>Price</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for b in past %}
+                <tr>
+                  <td>
+                    <strong><a href="{{ url_for('salon_details', salon_id=b.salon_id) }}">{{ b.salon_name }}</a></strong>
+                    <div class="text-xs text-muted">{{ b.salon_city }}</div>
+                  </td>
+                  <td>{{ b.service_name }}</td>
+                  <td>{{ b.booking_date|format_date }} · {{ b.booking_time|format_time }}</td>
+                  <td>{{ b.total_price|currency }}</td>
+                  <td><span class="badge badge-{{ b.status }}">{{ b.status }}</span></td>
+                  <td>
+                    <a class="btn btn-outline btn-sm" href="{{ url_for('booking', salon_id=b.salon_id, service_id=b.service_id) }}">Book Again</a>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <h3>No past appointments yet</h3>
+          <p class="text-sm mb-0">Your completed and cancelled visits will appear here.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

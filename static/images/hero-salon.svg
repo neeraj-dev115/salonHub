@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 680" role="img" aria-label="SalonHub luxury studio illustration">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EFE4D7"/>
+      <stop offset="100%" stop-color="#DFCBB5"/>
+    </linearGradient>
+    <linearGradient id="arch" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FAF7F2"/>
+      <stop offset="100%" stop-color="#EEE4D8"/>
+    </linearGradient>
+    <linearGradient id="mirror" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E7D8C7"/>
+      <stop offset="50%" stop-color="#FAF7F2"/>
+      <stop offset="100%" stop-color="#D4BC9F"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="680" fill="url(#bg)"/>
+  <circle cx="670" cy="120" r="140" fill="#9A6B4C" opacity="0.14"/>
+  <circle cx="130" cy="590" r="160" fill="#231F1D" opacity="0.06"/>
+  <!-- Architectural arch -->
+  <path d="M180 620 V290 C180 155 278 68 400 68 C522 68 620 155 620 290 V620 Z" fill="url(#arch)" stroke="#C8B49B" stroke-width="2"/>
+  <!-- Tall oval salon mirror -->
+  <ellipse cx="400" cy="300" rx="115" ry="155" fill="url(#mirror)" stroke="#9A6B4C" stroke-width="6"/>
+  <ellipse cx="400" cy="300" rx="102" ry="142" fill="none" stroke="#FFFFFF" stroke-width="2" opacity="0.7"/>
+  <!-- Diagonal glass sheen -->
+  <path d="M325 220 L435 165 L465 205 L315 280 Z" fill="#FFFFFF" opacity="0.45"/>
+  <!-- Minimal vanity counter -->
+  <rect x="215" y="485" width="370" height="18" rx="9" fill="#9A6B4C"/>
+  <rect x="235" y="503" width="330" height="14" rx="4" fill="#7B5237" opacity="0.35"/>
+  <!-- Ceramic vase & botanicals -->
+  <path d="M270 485 Q258 430 284 415 L296 415 Q322 430 310 485 Z" fill="#231F1D"/>
+  <path d="M290 415 Q265 360 238 330" stroke="#6E7A61" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M290 415 Q292 350 298 308" stroke="#6E7A61" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M290 415 Q318 370 338 345" stroke="#6E7A61" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <ellipse cx="250" cy="346" rx="18" ry="8" transform="rotate(-38 250 346)" fill="#8B987B"/>
+  <ellipse cx="272" cy="370" rx="16" ry="7" transform="rotate(-28 272 370)" fill="#778469"/>
+  <ellipse cx="300" cy="316" rx="16" ry="7" transform="rotate(60 300 316)" fill="#8B987B"/>
+  <ellipse cx="327" cy="356" rx="17" ry="7" transform="rotate(34 327 356)" fill="#778469"/>
+  <!-- Amber serum bottles -->
+  <rect x="470" y="422" width="36" height="63" rx="10" fill="#B07A53"/>
+  <rect x="480" y="408" width="16" height="16" rx="3" fill="#231F1D"/>
+  <rect x="518" y="440" width="28" height="45" rx="8" fill="#D2A784"/>
+  <rect x="526" y="428" width="12" height="14" rx="2" fill="#231F1D"/>
+  <!-- Label lines -->
+  <rect x="477" y="446" width="22" height="18" rx="2" fill="#FAF7F2" opacity="0.88"/>
+  <!-- Soft floor line -->
+  <line x1="90" y1="620" x2="710" y2="620" stroke="#C8B49B" stroke-width="2"/>
+  <text x="400" y="568" text-anchor="middle" font-family="Georgia, serif" font-size="22" letter-spacing="6" fill="#57534E">SALONHUB ATELIER</text>
+</svg>

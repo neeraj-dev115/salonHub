@@ -1,0 +1,21 @@
+# Python & Virtual Environment
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment & Secrets
+.env
+.env.local
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
+
+# Local SQLite database (auto-created & seeded on startup)
+database/*.db
+database/*.db-journal
+database/*.db-wal
+database/*.db-shm

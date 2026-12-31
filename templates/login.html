@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Sign In — SalonHub{% endblock %}
+
+{% block content %}
+<section class="auth-wrap">
+  <div class="container" style="display:grid; place-items:center;">
+    <div class="auth-card">
+      <span class="eyebrow">Welcome Back</span>
+      <h1>Sign in to SalonHub</h1>
+      <p class="text-sm mb-2">Manage your upcoming appointments, studio calendar, or platform listings.</p>
+
+      <form class="form-grid mt-2" method="post" action="{{ url_for('login', next=request.args.get('next', '')) }}">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+
+        <div class="field">
+          <label for="email">Email Address</label>
+          <input class="input" id="email" name="email" type="email" value="{{ email }}" placeholder="you@example.com" required autocomplete="email">
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <input class="input" id="password" name="password" type="password" placeholder="Enter your password" required autocomplete="current-password">
+        </div>
+
+        <button type="submit" class="btn btn-accent btn-block mt-1">Sign In</button>
+      </form>
+
+      <p class="text-sm text-muted mt-3 mb-0" style="text-align:center;">
+        New to SalonHub? <a href="{{ url_for('register') }}" style="color:var(--accent); font-weight:600;">Create an account</a>
+      </p>
+
+      <div class="demo-box">
+        <h4>Quick-Fill Demo Accounts</h4>
+        <div class="demo-btns">
+          <button type="button" class="btn btn-outline btn-sm" data-demo-email="maya@salonhub.com" data-demo-password="Customer@123">Customer</button>
+          <button type="button" class="btn btn-outline btn-sm" data-demo-email="priya@salonhub.com" data-demo-password="Owner@123">Salon Owner</button>
+          <button type="button" class="btn btn-outline btn-sm" data-demo-email="admin@salonhub.com" data-demo-password="Admin@123">Admin</button>
+        </div>
+        <p class="text-xs text-muted mt-1 mb-0">Click a role above to populate credentials, then press Sign In.</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

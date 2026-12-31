@@ -1,0 +1,396 @@
+{% extends "base.html" %}
+{% block title %}Owner Studio — SalonHub{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container" style="display:flex; justify-content:space-between; align-items:flex-end; gap:1rem; flex-wrap:wrap;">
+    <div>
+      <span class="eyebrow">Owner Studio</span>
+      <h1>Welcome, {{ current_user.name }}</h1>
+      <p class="mb-0">Manage your salons, service menus, and incoming customer bookings.</p>
+    </div>
+    <button type="button" class="btn btn-accent" data-modal-open="add-salon-modal">+ Add New Salon</button>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="container">
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">My Salons</div>
+        <div class="kpi-value">{{ salons|length }}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Pending Requests</div>
+        <div class="kpi-value">{{ stats.pending }}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total Bookings</div>
+        <div class="kpi-value">{{ stats.total }}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Projected Revenue</div>
+        <div class="kpi-value">{{ stats.revenue|currency }}</div>
+      </div>
+    </div>
+
+    <div class="tabs" data-tab-group="owner">
+      <button type="button" class="tab-btn active" data-tab="bookings">Incoming Bookings ({{ bookings|length }})</button>
+      <button type="button" class="tab-btn" data-tab="salons">My Salons &amp; Services ({{ salons|length }})</button>
+    </div>
+
+    <div class="tab-panel active" data-tab-panel-group="owner" data-tab-panel="bookings">
+      {% if bookings %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Customer</th>
+                <th>Salon &amp; Service</th>
+                <th>Schedule</th>
+                <th>Price</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for b in bookings %}
+                <tr>
+                  <td>
+                    <strong>{{ b.customer_name }}</strong>
+                    <div class="text-xs text-muted">{{ b.customer_email }}{% if b.customer_phone %} · {{ b.customer_phone }}{% endif %}</div>
+                    {% if b.notes %}
+                      <div class="text-xs" style="color:var(--accent-dark); margin-top:2px;">Note: {{ b.notes }}</div>
+                    {% endif %}
+                  </td>
+                  <td>
+                    <strong>{{ b.service_name }}</strong>
+                    <div class="text-xs text-muted">{{ b.salon_name }} · {{ b.duration_minutes }} min</div>
+                  </td>
+                  <td>
+                    <strong>{{ b.booking_date|format_date }}</strong>
+                    <div class="text-xs text-muted">{{ b.booking_time|format_time }}</div>
+                  </td>
+                  <td><strong>{{ b.total_price|currency }}</strong></td>
+                  <td><span class="badge badge-{{ b.status }}">{{ b.status }}</span></td>
+                  <td>
+                    <div class="actions-inline">
+                      {% if b.status == 'pending' %}
+                        <form method="post" action="{{ url_for('owner_update_booking_status', booking_id=b.id) }}">
+                          <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+                          <input type="hidden" name="status" value="confirmed">
+                          <button type="submit" class="btn btn-success btn-sm">Confirm</button>
+                        </form>
+                      {% endif %}
+                      {% if b.status in ('pending', 'confirmed') %}
+                        <form method="post" action="{{ url_for('owner_update_booking_status', booking_id=b.id) }}">
+                          <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+                          <input type="hidden" name="status" value="completed">
+                          <button type="submit" class="btn btn-soft btn-sm">Complete</button>
+                        </form>
+                        <form method="post" action="{{ url_for('owner_update_booking_status', booking_id=b.id) }}" data-confirm="Cancel booking #{{ b.id }}?">
+                          <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+                          <input type="hidden" name="status" value="cancelled">
+                          <button type="submit" class="btn btn-danger btn-sm">Cancel</button>
+                        </form>
+                      {% else %}
+                        <span class="text-xs text-muted">No actions</span>
+                      {% endif %}
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <h3>No bookings yet</h3>
+          <p class="text-sm mb-0">Once your approved salon receives appointments, they will appear here.</p>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="tab-panel" data-tab-panel-group="owner" data-tab-panel="salons">
+      {% if salons %}
+        {% for salon in salons %}
+          <div class="owner-salon-card">
+            <div class="owner-salon-head">
+              <div>
+                <div class="actions-inline mb-2" style="margin-bottom:0.4rem;">
+                  <h3 style="font-size:1.45rem; margin:0;">{{ salon.name }}</h3>
+                  <span class="badge badge-{{ salon.status }}">{{ salon.status }}</span>
+                </div>
+                <p class="text-sm text-muted mb-0">
+                  {{ salon.category }} · {{ salon.address }}, {{ salon.city }} · {{ salon.opening_time|format_time }} – {{ salon.closing_time|format_time }}
+                </p>
+              </div>
+              <div class="actions-inline">
+                <a class="btn btn-outline btn-sm" href="{{ url_for('salon_details', salon_id=salon.id) }}">Preview</a>
+                <button type="button" class="btn btn-soft btn-sm" data-modal-open="add-service-modal-{{ salon.id }}">+ Add Service</button>
+                <button type="button" class="btn btn-outline btn-sm" data-modal-open="edit-salon-modal-{{ salon.id }}">Edit Salon</button>
+                <form method="post" action="{{ url_for('owner_delete_salon', salon_id=salon.id) }}" data-confirm="Delete {{ salon.name }} and all of its services and bookings?">
+                  <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+                  <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                </form>
+              </div>
+            </div>
+
+            {% set svc_list = services_by_salon.get(salon.id, []) %}
+            {% if svc_list %}
+              <div class="table-wrap" style="box-shadow:none;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Service</th>
+                      <th>Category</th>
+                      <th>Duration</th>
+                      <th>Price</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for svc in svc_list %}
+                      <tr>
+                        <td>
+                          <strong>{{ svc.name }}</strong>
+                          {% if svc.description %}<div class="text-xs text-muted">{{ svc.description }}</div>{% endif %}
+                        </td>
+                        <td>{{ svc.category }}</td>
+                        <td>{{ svc.duration_minutes }} min</td>
+                        <td><strong>{{ svc.price|currency }}</strong></td>
+                        <td>
+                          <div class="actions-inline">
+                            <button type="button" class="btn btn-outline btn-sm" data-modal-open="edit-service-modal-{{ svc.id }}">Edit</button>
+                            <form method="post" action="{{ url_for('owner_delete_service', service_id=svc.id) }}" data-confirm="Remove {{ svc.name }} from the menu?">
+                              <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+                              <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                            </form>
+                          </div>
+                        </td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            {% else %}
+              <p class="text-sm text-muted mb-0">No services added yet. Click "+ Add Service" to start building your menu.</p>
+            {% endif %}
+          </div>
+
+          <!-- Edit Salon Modal -->
+          <div class="modal-backdrop" id="edit-salon-modal-{{ salon.id }}">
+            <div class="modal">
+              <div class="modal-head">
+                <h3 style="margin:0;">Edit {{ salon.name }}</h3>
+                <button type="button" class="modal-close" data-modal-close>&times;</button>
+              </div>
+              <form class="form-grid" method="post" action="{{ url_for('owner_edit_salon', salon_id=salon.id) }}" enctype="multipart/form-data">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+                <div class="field">
+                  <label>Salon Name</label>
+                  <input class="input" name="name" value="{{ salon.name }}" required>
+                </div>
+                <div class="form-row-2">
+                  <div class="field">
+                    <label>Category</label>
+                    <select class="select" name="category">
+                      {% for cat in salon_categories %}
+                        <option value="{{ cat }}" {% if cat == salon.category %}selected{% endif %}>{{ cat }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label>City / Area</label>
+                    <select class="select" name="city" required>
+                      {% for city in city_options %}
+                        <option value="{{ city }}" {% if city == salon.city %}selected{% endif %}>{{ city }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                </div>
+                <div class="field">
+                  <label>Address</label>
+                  <input class="input" name="address" value="{{ salon.address }}" required>
+                </div>
+                <div class="form-row-2">
+                  <div class="field">
+                    <label>Opening Time</label>
+                    <input class="input" type="time" name="opening_time" value="{{ salon.opening_time }}">
+                  </div>
+                  <div class="field">
+                    <label>Closing Time</label>
+                    <input class="input" type="time" name="closing_time" value="{{ salon.closing_time }}">
+                  </div>
+                </div>
+                <div class="field">
+                  <label>Phone</label>
+                  <input class="input" name="phone" value="{{ salon.phone }}">
+                </div>
+                <div class="field">
+                  <label>Tagline</label>
+                  <input class="input" name="tagline" value="{{ salon.tagline }}">
+                </div>
+                <div class="field">
+                  <label>Description</label>
+                  <textarea class="textarea" name="description">{{ salon.description }}</textarea>
+                </div>
+                <div class="field">
+                  <label>Cover Image (optional)</label>
+                  <input class="input" type="file" name="image" accept=".png,.jpg,.jpeg,.webp,.svg">
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Save Changes</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Add Service Modal -->
+          <div class="modal-backdrop" id="add-service-modal-{{ salon.id }}">
+            <div class="modal">
+              <div class="modal-head">
+                <h3 style="margin:0;">Add Service to {{ salon.name }}</h3>
+                <button type="button" class="modal-close" data-modal-close>&times;</button>
+              </div>
+              <form class="form-grid" method="post" action="{{ url_for('owner_add_service', salon_id=salon.id) }}">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+                <div class="field">
+                  <label>Service Name</label>
+                  <input class="input" name="name" placeholder="Signature Haircut & Blowout" required>
+                </div>
+                <div class="form-row-2">
+                  <div class="field">
+                    <label>Category</label>
+                    <input class="input" name="category" placeholder="Hair, Color, Facial…" value="Hair" required>
+                  </div>
+                  <div class="field">
+                    <label>Duration (minutes)</label>
+                    <input class="input" type="number" name="duration_minutes" min="15" step="15" value="60" required>
+                  </div>
+                </div>
+                <div class="field">
+                  <label>Price (₹)</label>
+                  <input class="input" type="number" name="price" min="0" step="50" value="1200" required>
+                </div>
+                <div class="field">
+                  <label>Description</label>
+                  <textarea class="textarea" name="description" placeholder="Briefly describe what's included…"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Add Service</button>
+              </form>
+            </div>
+          </div>
+
+          {% for svc in svc_list %}
+            <div class="modal-backdrop" id="edit-service-modal-{{ svc.id }}">
+              <div class="modal">
+                <div class="modal-head">
+                  <h3 style="margin:0;">Edit {{ svc.name }}</h3>
+                  <button type="button" class="modal-close" data-modal-close>&times;</button>
+                </div>
+                <form class="form-grid" method="post" action="{{ url_for('owner_edit_service', service_id=svc.id) }}">
+                  <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+                  <div class="field">
+                    <label>Service Name</label>
+                    <input class="input" name="name" value="{{ svc.name }}" required>
+                  </div>
+                  <div class="form-row-2">
+                    <div class="field">
+                      <label>Category</label>
+                      <input class="input" name="category" value="{{ svc.category }}" required>
+                    </div>
+                    <div class="field">
+                      <label>Duration (minutes)</label>
+                      <input class="input" type="number" name="duration_minutes" min="15" step="15" value="{{ svc.duration_minutes }}" required>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label>Price (₹)</label>
+                    <input class="input" type="number" name="price" min="0" step="50" value="{{ svc.price }}" required>
+                  </div>
+                  <div class="field">
+                    <label>Description</label>
+                    <textarea class="textarea" name="description">{{ svc.description }}</textarea>
+                  </div>
+                  <button type="submit" class="btn btn-primary btn-block">Update Service</button>
+                </form>
+              </div>
+            </div>
+          {% endfor %}
+        {% endfor %}
+      {% else %}
+        <div class="empty-state">
+          <h3>You haven't listed a salon yet</h3>
+          <p class="text-sm">Add your first studio to start accepting online appointments.</p>
+          <button type="button" class="btn btn-primary btn-sm" data-modal-open="add-salon-modal">+ Add New Salon</button>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- Add Salon Modal -->
+<div class="modal-backdrop" id="add-salon-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 style="margin:0;">List a New Salon</h3>
+      <button type="button" class="modal-close" data-modal-close>&times;</button>
+    </div>
+    <form class="form-grid" method="post" action="{{ url_for('owner_add_salon') }}" enctype="multipart/form-data">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+      <div class="field">
+        <label>Salon Name</label>
+        <input class="input" name="name" placeholder="e.g., Atelier Lumière" required>
+      </div>
+      <div class="form-row-2">
+        <div class="field">
+          <label>Category</label>
+          <select class="select" name="category">
+            {% for cat in salon_categories %}
+              <option value="{{ cat }}">{{ cat }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label>City / Area</label>
+          <select class="select" name="city" required>
+            {% for city in city_options %}
+              <option value="{{ city }}">{{ city }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Local Address</label>
+        <input class="input" name="address" placeholder="Main Market Road, Near Chandi More" required>
+      </div>
+      <div class="form-row-2">
+        <div class="field">
+          <label>Opening Time</label>
+          <input class="input" type="time" name="opening_time" value="09:30">
+        </div>
+        <div class="field">
+          <label>Closing Time</label>
+          <input class="input" type="time" name="closing_time" value="20:00">
+        </div>
+      </div>
+      <div class="field">
+        <label>Phone</label>
+        <input class="input" name="phone" placeholder="+91 22 2600 4120">
+      </div>
+      <div class="field">
+        <label>Short Tagline</label>
+        <input class="input" name="tagline" placeholder="Bespoke cuts, color & botanical care">
+      </div>
+      <div class="field">
+        <label>Description</label>
+        <textarea class="textarea" name="description" placeholder="Tell guests what makes your studio special…"></textarea>
+      </div>
+      <div class="field">
+        <label>Cover Image (optional)</label>
+        <input class="input" type="file" name="image" accept=".png,.jpg,.jpeg,.webp,.svg">
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Submit Salon</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

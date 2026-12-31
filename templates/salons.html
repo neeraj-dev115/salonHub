@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Explore Salons — SalonHub{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <span class="eyebrow">Directory</span>
+    <h1>Explore curated salons</h1>
+    <p class="mb-0">Showing {{ salons|length }} studio{% if salons|length != 1 %}s{% endif %}{% if selected_city %} in {{ selected_city }}{% endif %}{% if selected_category %} · {{ selected_category }}{% endif %}.</p>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="container">
+    <form class="filter-bar" method="get" action="{{ url_for('salons') }}">
+      <input class="input" type="text" name="q" value="{{ search }}" placeholder="Search by salon name or service…">
+      <select class="select" name="city">
+        <option value="">All locations ({{ city_options|length }})</option>
+        {% for city in city_options %}
+          <option value="{{ city }}" {% if city == selected_city %}selected{% endif %}>{{ city }}</option>
+        {% endfor %}
+      </select>
+      <select class="select" name="category">
+        <option value="">All categories</option>
+        {% for cat in salon_categories %}
+          <option value="{{ cat }}" {% if cat == selected_category %}selected{% endif %}>{{ cat }}</option>
+        {% endfor %}
+      </select>
+      <select class="select" name="sort">
+        <option value="rating" {% if selected_sort == 'rating' %}selected{% endif %}>Top Rated</option>
+        <option value="price_low" {% if selected_sort == 'price_low' %}selected{% endif %}>Price: Low to High</option>
+        <option value="price_high" {% if selected_sort == 'price_high' %}selected{% endif %}>Price: High to Low</option>
+        <option value="newest" {% if selected_sort == 'newest' %}selected{% endif %}>Newest</option>
+      </select>
+      <button type="submit" class="btn btn-accent">Filter</button>
+    </form>
+
+    {% if salons %}
+      <div class="salon-grid">
+        {% for salon in salons %}
+          <article class="salon-card">
+            <a class="salon-card-media" href="{{ url_for('salon_details', salon_id=salon.id) }}">
+              <img src="{{ url_for('static', filename='images/' + (salon.image_url or 'salon-lumiere.svg')) }}" alt="{{ salon.name }}">
+              <span class="rating-pill"><span class="rating-star">★</span> {{ '%.1f'|format(salon.rating) }} ({{ salon.review_count }})</span>
+              <span class="category-pill">{{ salon.category }}</span>
+            </a>
+            <div class="salon-card-body">
+              <h3><a href="{{ url_for('salon_details', salon_id=salon.id) }}">{{ salon.name }}</a></h3>
+              <p class="salon-meta">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                {{ salon.address }}, {{ salon.city }}
+              </p>
+              <p class="text-sm mb-2">{{ salon.tagline }}</p>
+              <p class="text-xs text-muted mb-2">{{ salon.opening_time|format_time }} – {{ salon.closing_time|format_time }} · {{ salon.service_count }} services</p>
+              <div class="salon-card-foot">
+                <div class="price-hint">
+                  From
+                  <strong>{{ (salon.starting_price or 0)|currency }}</strong>
+                </div>
+                <div class="actions-inline">
+                  <a class="btn btn-outline btn-sm" href="{{ url_for('salon_details', salon_id=salon.id) }}">Menu</a>
+                  <a class="btn btn-primary btn-sm" href="{{ url_for('booking', salon_id=salon.id) }}">Book</a>
+                </div>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>No salons matched your filters</h3>
+        <p class="text-sm">Try broadening your search or clearing the city and category filters.</p>
+        <a class="btn btn-primary btn-sm" href="{{ url_for('salons') }}">Reset Filters</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

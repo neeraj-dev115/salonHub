@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}{{ salon.name }} — SalonHub{% endblock %}
+
+{% block content %}
+<section class="section-tight" style="background:#FFFFFF; border-bottom:1px solid var(--border);">
+  <div class="container">
+    <a class="text-sm text-muted" href="{{ url_for('salons') }}" style="display:inline-flex; align-items:center; gap:0.35rem;">
+      <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+      Back to explore
+    </a>
+
+    <div class="detail-hero">
+      <div>
+        <span class="eyebrow">{{ salon.category }}</span>
+        <h1 style="font-size:clamp(2.1rem, 4.2vw, 3rem); font-weight:800;">{{ salon.name }}</h1>
+        <p style="font-size:1.05rem;">{{ salon.tagline }}</p>
+
+        <div class="info-pills">
+          <span class="info-pill"><span class="rating-star">★</span> {{ '%.1f'|format(salon.rating) }} ({{ salon.review_count }} reviews)</span>
+          <span class="info-pill">{{ salon.city }}</span>
+          <span class="info-pill">{{ salon.opening_time|format_time }} – {{ salon.closing_time|format_time }}</span>
+          {% if salon.status != 'approved' %}
+            <span class="badge badge-{{ salon.status }}">{{ salon.status }}</span>
+          {% endif %}
+        </div>
+
+        <p class="text-sm" style="max-width:60ch; line-height:1.68;">{{ salon.description }}</p>
+
+        {% if salon.status == 'approved' and services %}
+          <a class="btn btn-accent btn-lg mt-1" href="{{ url_for('booking', salon_id=salon.id) }}">Book Appointment</a>
+        {% endif %}
+      </div>
+
+      <div class="detail-cover">
+        <img src="{{ url_for('static', filename='images/' + (salon.image_url or 'salon-lumiere.svg')) }}" alt="{{ salon.name }}">
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container detail-layout">
+    <div class="card">
+      <div class="section-head" style="margin-bottom:1.1rem;">
+        <div>
+          <span class="eyebrow">Treatment Menu</span>
+          <h2 style="font-size:1.65rem;">Services &amp; Pricing</h2>
+        </div>
+        <span class="text-sm text-muted">{{ services|length }} available</span>
+      </div>
+
+      {% if grouped_services %}
+        {% for category, items in grouped_services.items() %}
+          <div class="service-group">
+            <h3>{{ category }}</h3>
+            {% for svc in items %}
+              <div class="service-row">
+                <div>
+                  <h4>{{ svc.name }}</h4>
+                  <p class="text-sm mb-0">{{ svc.description }}</p>
+                  <span class="text-xs text-muted">{{ svc.duration_minutes }} min</span>
+                </div>
+                <div class="service-row-right">
+                  <span class="service-price">{{ svc.price|currency }}</span>
+                  {% if salon.status == 'approved' %}
+                    <a class="btn btn-soft btn-sm" href="{{ url_for('booking', salon_id=salon.id, service_id=svc.id) }}">Book</a>
+                  {% endif %}
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state">
+          <h3>No services listed yet</h3>
+          <p class="text-sm mb-0">Check back soon — the owner is preparing the menu.</p>
+        </div>
+      {% endif %}
+    </div>
+
+    <aside class="card sticky-card">
+      <span class="eyebrow">Studio Info</span>
+      <h3 style="font-size:1.35rem;">Visit {{ salon.name }}</h3>
+
+      <div class="summary-line">
+        <span class="text-muted">Address</span>
+        <span style="text-align:right; max-width:220px;">{{ salon.address }}, {{ salon.city }}</span>
+      </div>
+      <div class="summary-line">
+        <span class="text-muted">Hours</span>
+        <span>{{ salon.opening_time|format_time }} – {{ salon.closing_time|format_time }}</span>
+      </div>
+      {% if salon.phone %}
+        <div class="summary-line">
+          <span class="text-muted">Phone</span>
+          <span>{{ salon.phone }}</span>
+        </div>
+      {% endif %}
+      <div class="summary-line">
+        <span class="text-muted">Starting from</span>
+        <strong>{{ (salon.starting_price or 0)|currency }}</strong>
+      </div>
+
+      {% if salon.status == 'approved' and services %}
+        <a class="btn btn-accent btn-block mt-3" href="{{ url_for('booking', salon_id=salon.id) }}">Reserve a Slot</a>
+      {% endif %}
+      <p class="text-xs text-muted mt-2 mb-0" style="text-align:center;">No upfront payment required. Pay after your visit.</p>
+    </aside>
+  </div>
+</section>
+{% endblock %}
